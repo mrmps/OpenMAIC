@@ -3714,7 +3714,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       expect(requestHostState(opened.requests[0]!)).not.toContain('Runtime continuation:');
       const continued = requestHostState(opened.requests[1]!);
       expect(continued).toContain(
-        'Runtime continuation: your reply above is already visible to the learner, but PLAN.md has not been written in this step yet.',
+        'Runtime continuation: your reply already contains an explanation, but PLAN.md has not been written in this step yet.',
       );
       // What the learner already read is quoted back, so it is not said twice.
       expect(continued).toContain('Already shown to the learner in this same turn');
@@ -4199,7 +4199,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
         expect(requestExit(request)).not.toHaveProperty('appearsWithThisReply');
       expect(requestHostState(opened.requests[1]!)).not.toContain('Runtime continuation');
       expect(requestHostState(opened.requests[2]!)).toContain(
-        'Runtime continuation: your reply above is already visible to the learner, but the source code has not been written in this step yet.',
+        'Runtime continuation: your reply already contains an explanation, but the source code has not been written in this step yet.',
       );
       expect(opened.session.status).toBe('failed');
       expect(opened.session.error).toContain('without recording its progress');
@@ -4309,7 +4309,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       expect(opened.unused).toBe(1);
       expect(requestExit(opened.requests[0]!)).not.toHaveProperty('appearsWithThisReply');
       expect(requestHostState(opened.requests[1]!)).toContain(
-        'Runtime continuation: your reply above is already visible to the learner, but the source code has not been written in this step yet.',
+        'Runtime continuation: your reply already contains an explanation, but the source code has not been written in this step yet.',
       );
       expect(opened.session.status).toBe('failed');
       expect(opened.session.error).toContain('without recording its progress');
@@ -4461,7 +4461,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       expect(opened.requests).toHaveLength(2);
       expect(opened.unused).toBe(1);
       expect(requestHostState(opened.requests[1]!)).toContain(
-        'Runtime continuation: your reply above is already visible to the learner, but PLAN.md has not been written in this step yet.',
+        'Runtime continuation: your reply already contains an explanation, but PLAN.md has not been written in this step yet.',
       );
       expect(requestExit(opened.requests[1]!)).not.toHaveProperty('appearsWithThisReply');
       expect(opened.session.status).toBe('failed');
@@ -4509,7 +4509,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       expect(opened.requests).toHaveLength(2);
       expect(opened.unused).toBe(1);
       expect(requestHostState(opened.requests[1]!)).toContain(
-        'Runtime continuation: your reply above is already visible to the learner, but PLAN.md has not been written in this step yet.',
+        'Runtime continuation: your reply already contains an explanation, but PLAN.md has not been written in this step yet.',
       );
       expect(opened.session.status).toBe('failed');
       expect(opened.session.error).toContain('without recording its progress');
@@ -4807,7 +4807,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
         expect(opened.requests).toHaveLength(2);
         expect(opened.unused).toBe(1);
         expect(requestHostState(opened.requests[1]!)).toContain(
-          `Runtime continuation: your reply above is already visible to the learner, but ${owed} has not been written in this step yet.`,
+          `Runtime continuation: your reply already contains an explanation, but ${owed} has not been written in this step yet.`,
         );
         expect(requestExit(opened.requests[1]!)).not.toHaveProperty('appearsWithThisReply');
         expect(opened.session.status).toBe('failed');
@@ -4959,7 +4959,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
         expect(requestHostState(opened.requests[0]!)).not.toContain('Runtime continuation');
         // A reply alone does not open it again: the tutor owes the work once more.
         expect(requestHostState(opened.requests[1]!)).toContain(
-          `Runtime continuation: your reply above is already visible to the learner, but ${owed} has not been written in this step yet.`,
+          `Runtime continuation: your reply already contains an explanation, but ${owed} has not been written in this step yet.`,
         );
         expect(requestExit(opened.requests[1]!)).not.toHaveProperty('appearsWithThisReply');
         expect(requestHostState(opened.requests[2]!)).not.toContain('Runtime continuation');
@@ -5124,7 +5124,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
           expect(requestHostState(request)).not.toContain('Runtime continuation');
         // The reply stands, but the plan is not there: the host asks for it once more.
         expect(requestHostState(opened.requests[3]!)).toContain(
-          'Runtime continuation: your reply above is already visible to the learner, but PLAN.md has not been written in this step yet.',
+          'Runtime continuation: your reply already contains an explanation, but PLAN.md has not been written in this step yet.',
         );
         expect(requestExit(opened.requests[3]!)).not.toHaveProperty('appearsWithThisReply');
         // Still nothing saved: the step has no exit, so the turn is not reported as done.
@@ -5172,7 +5172,7 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       // A write that changed the file is in the transcript. The files are the starter again,
       // so the instruction is sent, and sent again after a call that saved nothing.
       const owed =
-        'Runtime continuation: your reply above is already visible to the learner, but the source code has not been written in this step yet.';
+        'Runtime continuation: your reply already contains an explanation, but the source code has not been written in this step yet.';
       for (const request of opened.requests.slice(3, 5)) {
         expect(requestHostState(request)).toContain(owed);
         expect(requestExit(request)).not.toHaveProperty('appearsWithThisReply');
@@ -5381,13 +5381,11 @@ describe.skipIf(!url)('PBL v3 teaching runtime with real PG', () => {
       expect(opened.requests).toHaveLength(1);
       expect(opened.unused).toBe(1);
       expect(opened.tools[0]).toEqual(expect.arrayContaining(['cue_user', 'wb_open', 'wb_close']));
-      // With the whiteboard on, its Skill joins the platform layer, ahead of the course's text.
+      // A turn offering replies has no reason to fetch the board teaching guide.
       const system = opened.systems[0]!;
       expect(system.startsWith(baseSkill('pbl-tutor'))).toBe(true);
-      expect(system).toContain(baseSkill('pbl-explanation'));
-      expect(system.indexOf(baseSkill('pbl-explanation'))).toBeLessThan(
-        system.indexOf(project.definition.agents.commonRules!),
-      );
+      expect(system).not.toContain(baseSkill('pbl-explanation'));
+      expect(system).toContain('wb_read({includeGuide: true})');
       expect(system.indexOf(baseSkill('pbl-teach'))).toBeGreaterThan(
         system.indexOf(project.definition.agents.commonRules!),
       );
