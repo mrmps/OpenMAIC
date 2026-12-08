@@ -1,4 +1,5 @@
 import { studyWhiteboard } from './whiteboard';
+import { boardIllustrationOrder } from './board-illustrations';
 import { pblWhiteboardEnabled, pblWhiteboardTeachingRole } from './whiteboard-config';
 import { normalizeCueUserOptions } from '@/lib/chat/cue-user-options';
 import { applicationChoices } from '@/lib/pbl/v3/application-choices';
@@ -1015,6 +1016,7 @@ export async function teachingRunnerConfig(input: {
   const spoke = (messages: readonly AgentMessage[]) =>
     teachingTurn(messages).spoke || !!historyWindow.deliveredReply?.trim();
   return {
+    boardOrder: boardTeaching && four ? boardIllustrationOrder() : undefined,
     tools,
     systemPrompt,
     initialContext,
